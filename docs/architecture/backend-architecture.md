@@ -21,7 +21,7 @@ server/
   package.json and package-lock.json
 ```
 
-See the [server README](../server/README.md) for setup. The API validates environment input before starting, establishes one MongoDB pool and checks connectivity before opening the HTTP listener. Readiness performs a short database ping. The process closes the listener and connection pool on shutdown. Logs contain request IDs, methods, status and duration. They omit request bodies, query strings and connection URLs.
+See the [server README](../../server/README.md) for setup. The API validates environment input before starting, establishes one MongoDB pool and checks connectivity before opening the HTTP listener. Readiness performs a short database ping. The process closes the listener and connection pool on shutdown. Logs contain request IDs, methods, status and duration. They omit request bodies, query strings and connection URLs.
 
 ## Collections
 
@@ -62,7 +62,7 @@ erDiagram
 
 ## Integrity and indexes
 
-- Slugs are trimmed, lowercased and unique for their collection. Dots are allowed for established identifiers such as `yukti-1.0`. Soft deletion leaves the slug reserved and stores deletion metadata. Administrative actor IDs are nullable until Batch 8 introduces administrators.
+- Slugs are trimmed, lowercased and unique for their collection. Dots are allowed for established identifiers such as `yukti-1.0`. Soft deletion leaves the slug reserved and stores deletion metadata. Applicable actor fields now reference the administrator model and remain nullable for legacy records.
 - Event schedules default to `Asia/Kolkata`. Calendar dates can stand on their own. Exact instants must agree with those dates in the event timezone. A confirmed date without times is active on its campus day. An exact start without any end information only tells us when the scheduled start passes. Temporal state never changes the recorded outcome.
 - Small lists are embedded and bounded. Galleries reference shared Media records. A cover or portrait is optional. Media keys are unique per provider, and a category/verification index supports editorial review. The gallery index supports association with an event and stable ordering.
 - Public listing indexes use publication state, deletion metadata, fields from the published revision and an ID tie-breaker. Event dates and featured items, project categories, gallery events, technical-area order, achievement order and announcement windows have targeted indexes. Team appointments have session/active/group/order and member-history indexes. Member, session and role key prevent accidental duplicate appointments.
@@ -104,8 +104,8 @@ The approved rendered content is the starting point. Some data files contain old
 
 Plan an idempotent import with a dry-run report that classifies additions, references and conflicts. Resolve Media first, then academic sessions, members, events, projects and technical areas. Resolve team appointments, galleries and pages/settings after their references exist. Upsert by stable identity with explicit on-insert fields, resolve references by those identities and report repeat runs and conflicts. A safe rerun must preserve administrator changes. Keep unknown dates, authors and timestamps unset until confirmed. Save source records as drafts and publish only after review. The importer and upload processing are later work.
 
-## Deferred validation and Batch 8
+## Deferred validation and administrator access
 
 The foundation smoke checks cover startup, one dedicated local database, model validation, singleton enforcement and probe behavior. Defer wider coverage of Atlas, concurrent session changes, revision commits and rollback, migration reruns, verified-media policies, reverse proxies and browser behavior to their respective implementation or consolidated testing batches.
 
-Batch 8 should define administrator provisioning, authentication and session strategy, role/permission boundaries, and the audit identity used by `createdBy`, `updatedBy` and `deletedBy`. Validate credential handling, session expiry and revocation, protection of restricted routes, and the intended bootstrap flow before adding content write endpoints.
+Batch 8 adds administrator provisioning, sessions, role permissions and audit ownership. See the [authentication and authorization design](authentication-and-authorization.md) for the additional collections and routes.
