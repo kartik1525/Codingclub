@@ -10,6 +10,15 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+test-results/
+playwright-report/
+coverage/
+tests/artifacts/
+screenshots/
+tmp/
+.env
+.env.*
+!.env.example
 *.local
 
 # Editor directories and files

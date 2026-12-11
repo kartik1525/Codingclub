@@ -1,0 +1,27 @@
+{
+  "name": "bbs-coding-club-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "admin:create": "node scripts/create-admin.js",
+    "db:prepare": "node scripts/prepare-database.js"
+  },
+  "dependencies": {
+    "argon2": "0.45.2",
+    "cookie": "1.1.1",
+    "cors": "2.8.6",
+    "dotenv": "18.0.10",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.6",
+    "helmet": "9.0.0",
+    "mongoose": "9.13.4",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  }
+}

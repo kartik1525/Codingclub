@@ -1,0 +1,375 @@
+.site-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--bbs-bg);
+  color: var(--bbs-text);
+}
+
+.site-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.skip-link:focus {
+  position: fixed;
+  z-index: 60;
+  inset: var(--space-3) auto auto var(--space-3);
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--membership-bg);
+  color: var(--membership-text);
+  font-weight: var(--weight-semibold);
+}
+
+.institutional-bar,
+.site-footer {
+  --focus-ring: var(--brand-gold);
+  background: var(--institutional-bg);
+  color: var(--institutional-text);
+}
+
+.institutional-bar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 2.5rem;
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+.institutional-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 2.5rem;
+  padding-block: var(--space-2);
+}
+
+.institutional-bar a:last-child {
+  flex-shrink: 0;
+  color: var(--brand-pale-gold);
+}
+
+.institutional-bar a:hover,
+.site-footer a:hover,
+.site-footer button:hover {
+  color: var(--brand-gold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.site-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 40;
+  background: var(--bbs-surface);
+  border-bottom: 1px solid var(--bbs-border);
+  box-shadow: var(--shadow-shell);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  height: calc(var(--site-header-height) - 1px);
+}
+
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 2.75rem;
+  border-radius: var(--radius-control);
+  font-family: var(--font-display);
+  font-size: clamp(1.0625rem, 2vw, 1.375rem);
+  font-weight: var(--weight-semibold);
+  line-height: 1.1;
+}
+
+.site-brand__logos {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--space-2);
+}
+
+.site-brand__college,
+.site-brand__club {
+  inline-size: 2.125rem;
+  block-size: 2.125rem;
+  object-fit: contain;
+}
+
+.site-brand__college {
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--palette-white);
+}
+
+.site-brand__club {
+  border: 1px solid var(--bbs-border-light);
+  border-radius: 50%;
+}
+
+.site-header__actions,
+.site-nav__list {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.site-header__actions {
+  flex: none;
+}
+
+.site-nav__list {
+  gap: clamp(0.125rem, 0.6vw, var(--space-2));
+}
+
+.site-nav__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--bbs-muted);
+  font-size: 0.875rem;
+  font-weight: var(--weight-semibold);
+  transition: background-color var(--motion-fast), color var(--motion-fast);
+}
+
+.site-nav__link:hover,
+.site-nav__link[aria-current='page'] {
+  background: var(--bbs-accent-dim);
+  color: var(--bbs-accent);
+}
+
+.site-nav__link[aria-current='page'] {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.shell-control,
+.membership-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  background: var(--bbs-surface);
+  color: var(--bbs-text);
+  font-size: 0.875rem;
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+  white-space: nowrap;
+  transition: background-color var(--motion-fast), border-color var(--motion-fast);
+}
+
+.shell-control:hover {
+  background: var(--bbs-hover);
+  border-color: var(--bbs-border-focus);
+}
+
+.membership-link {
+  border-color: transparent;
+  background: var(--membership-bg);
+  color: var(--membership-text);
+}
+
+.membership-link:hover {
+  background: var(--membership-hover);
+}
+
+html:has(.mobile-navigation[open], .policy-dialog[open]) {
+  overflow: hidden;
+}
+
+.mobile-navigation,
+.policy-dialog {
+  background: var(--bbs-surface);
+  color: var(--bbs-text);
+  box-shadow: var(--shadow-dialog);
+}
+
+.mobile-navigation::backdrop,
+.policy-dialog::backdrop {
+  background: var(--dialog-backdrop);
+}
+
+.mobile-navigation {
+  inset: 0 0 0 auto;
+  width: min(100%, 25rem);
+  max-width: 100%;
+  max-height: none;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  overscroll-behavior: contain;
+}
+
+.mobile-navigation__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-height: 100%;
+  padding: max(var(--space-6), env(safe-area-inset-top)) var(--space-6)
+    max(var(--space-6), env(safe-area-inset-bottom));
+}
+
+.mobile-navigation__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--bbs-border);
+}
+
+.mobile-navigation__header h2 {
+  font-size: 1.5rem;
+  font-weight: var(--weight-semibold);
+}
+
+.mobile-navigation .site-nav__list {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+}
+
+.mobile-navigation .site-nav__link {
+  min-height: 3rem;
+  padding-inline: var(--space-3);
+  font-size: 1rem;
+}
+
+.mobile-navigation__actions {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: auto;
+}
+
+.policy-dialog {
+  width: min(calc(100% - var(--space-8)), 36rem);
+  max-height: calc(100% - var(--space-8));
+  padding: clamp(var(--space-5), 4vw, var(--space-8));
+  border: 1px solid var(--bbs-border-light);
+  border-radius: var(--radius-panel);
+  overscroll-behavior: contain;
+}
+
+.site-footer {
+  border-top: 3px solid var(--brand-gold);
+}
+
+.site-footer__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-4);
+}
+
+.site-footer__identity {
+  grid-column: 1 / -1;
+  max-width: 25rem;
+}
+
+.site-footer__brand {
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  font-size: 1.375rem;
+}
+
+.site-footer__brand img {
+  border: 1px solid var(--institutional-border);
+  border-radius: 50%;
+}
+
+.site-footer__identity p {
+  color: var(--institutional-muted);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+.site-footer__heading {
+  margin-bottom: var(--space-2);
+  color: var(--brand-gold);
+  font-size: 1.0625rem;
+  font-weight: var(--weight-semibold);
+}
+
+.site-footer__links a,
+.site-footer__bottom a,
+.site-footer__bottom button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2rem;
+  color: var(--institutional-muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: start;
+}
+
+.site-footer__bottom a,
+.site-footer__bottom button {
+  min-height: 2.75rem;
+}
+
+.site-footer__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-6);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--institutional-border);
+}
+
+.site-footer__bottom small {
+  color: var(--institutional-muted);
+  font-size: 0.8125rem;
+}
+
+.site-footer__policies {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+}
+
+@media (min-width: 40rem) {
+  .site-brand__college,
+  .site-brand__club {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+  }
+
+  .site-footer__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-8);
+  }
+}
+
+@media (min-width: 64rem) {
+  .site-footer__grid {
+    grid-template-columns: minmax(0, 1.8fr) repeat(3, minmax(0, 1fr));
+  }
+
+  .site-footer__identity {
+    grid-column: auto;
+  }
+}
