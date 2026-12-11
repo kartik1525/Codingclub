@@ -32,6 +32,9 @@ export function handleError(error, req, res, _next) {
       error instanceof mongoose.Error.StrictModeError) {
     return sendError(res, 400, 'VALIDATION_ERROR', 'One or more fields are invalid.');
   }
+  if (error instanceof mongoose.Error.VersionError) {
+    return sendError(res, 409, 'CONFLICT', 'This record was modified by another administrator. Reload and try again.');
+  }
   if (error.code === 11000) return sendError(res, 409, 'DUPLICATE_VALUE', 'A value that must be unique is already in use.');
   if (error instanceof mongoose.Error.MongooseServerSelectionError || error instanceof MongoNetworkError ||
     error instanceof MongoServerSelectionError || error instanceof MongoOperationTimeoutError ||

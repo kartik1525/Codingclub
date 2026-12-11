@@ -1,4 +1,5 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from 'react-router-dom';
 import InstitutionalTopBar from './components/InstitutionalTopBar.jsx';
 import SiteHeader from './components/SiteHeader.jsx';
@@ -6,6 +7,7 @@ import SiteFooter from './components/SiteFooter.jsx';
 import SmoothScroll from './components/SmoothScroll.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { getRouteSeo, normalizeSiteOrigin } from './data/seo.js';
+import { queryClient } from './lib/queryClient.js';
 import HomePage from './pages/HomePage.jsx';
 
 const AboutPage = lazy(() => import('./pages/AboutPage.jsx'));
@@ -205,12 +207,14 @@ function AppContent() {
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <BrowserRouter>
-        <SmoothScroll>
-          <AppContent />
-        </SmoothScroll>
-      </BrowserRouter>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <BrowserRouter>
+          <SmoothScroll>
+            <AppContent />
+          </SmoothScroll>
+        </BrowserRouter>
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }

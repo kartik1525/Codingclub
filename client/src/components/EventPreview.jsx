@@ -4,6 +4,8 @@ import ResponsivePicture from './ResponsivePicture.jsx';
 
 export default function EventPreview({ event, photo, presentation }) {
   const { date, dateText, label, registrationHref, registrationNotice } = presentation;
+  const websiteUrl = event.eventWebsiteUrl;
+  const showRegister = Boolean(registrationHref && registrationHref !== websiteUrl);
 
   return (
     <article className={photo ? 'home-event home-event--featured' : 'home-event'}>
@@ -27,10 +29,20 @@ export default function EventPreview({ event, photo, presentation }) {
         </div>
         <h3 className="home-item-title">{event.title}</h3>
         <p>{event.tagline}</p>
-        {registrationHref && (
+        {websiteUrl && (
+          <a className="home-text-link" href={websiteUrl} target="_blank" rel="noopener noreferrer">
+            Visit Event Website <ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        )}
+        {showRegister && (
           <a className="home-text-link" href={registrationHref} target="_blank" rel="noopener noreferrer">
             Register for event <ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span>
           </a>
+        )}
+        {event.registrationMode === 'internal' && event.registrationOpen && (
+          <Link className="home-text-link" to={`/events#${event.id}`}>
+            {event.registrationFormat === 'team' ? 'Register Team' : 'Register Now'} <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
         )}
         <Link className="home-text-link" to={`/events#${event.id}`} aria-label={`Event details for ${event.title}`}>
           Event details <ArrowUpRight size={16} aria-hidden="true" />

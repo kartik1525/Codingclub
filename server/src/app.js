@@ -8,9 +8,21 @@ import { requestContext } from './middleware/request-context.js';
 import { probeRoutes } from './routes/probes.js';
 import { authRoutes } from './routes/auth.js';
 import { administratorRoutes } from './routes/administrators.js';
+import { adminContentRoutes } from './routes/admin/index.js';
+import { publicRoutes } from './routes/public.js';
 import { ApiError, sendError } from './utils/api-response.js';
 
-export function createApp({ clientOrigins, adminOrigins, csrfSecret, secureCookies, isReady, logger }) {
+export function createApp({
+  clientOrigins,
+  adminOrigins,
+  csrfSecret,
+  secureCookies,
+  isReady,
+  logger,
+  cloudinary = null,
+  mediaLimits = { maxImageSizeMb: 10, maxBatchFiles: 20 },
+  nodeEnv = 'development',
+}) {
   const browserAuth = createBrowserAuth({ secret: csrfSecret, secure: secureCookies });
   const app = express();
   app.disable('x-powered-by');
@@ -46,8 +58,11 @@ export function createApp({ clientOrigins, adminOrigins, csrfSecret, secureCooki
     handler: (_req, res) => sendError(res, 429, 'RATE_LIMITED', 'Too many requests. Try again shortly.'),
   });
   const authJson = express.json({ limit: '16kb', inflate: false });
+  const contentJson = express.json({ limit: '256kb', inflate: false });
   app.use('/api/v1/auth', authLimiter, authJson, authRoutes(browserAuth, adminOrigins));
   app.use('/api/v1/admin', authLimiter, authJson, administratorRoutes(browserAuth, adminOrigins));
+  app.use('/api/v1/admin', authLimiter, contentJson, adminContentRoutes(browserAuth, adminOrigins, { cloudinary, mediaLimits, nodeEnv }));
+  app.use('/api/v1/public', publicRoutes());
   app.use('/api/v1', express.json({ limit: '100kb' }), probeRoutes(isReady));
   app.use(notFound);
   app.use(handleError);

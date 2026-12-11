@@ -1,10 +1,22 @@
+import { useState } from 'react';
 import { ArrowUpRight, Clock, Images, MapPin } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useRecruitmentOverviewQuery } from '../hooks/queries/useRecruitmentQueries.js';
+import EventRegistrationModal from './EventRegistrationModal.jsx';
 import ResponsivePicture from './ResponsivePicture.jsx';
 
 export default function EventCard({ event, presentation, media, onOpenGallery }) {
   const { date, dateText, label, status, registrationHref, registrationNotice } = presentation;
+  const [regModalOpen, setRegModalOpen] = useState(false);
+  const { data: recruitment } = useRecruitmentOverviewQuery();
+  const volunteerDrive = (recruitment?.grouped?.eventVolunteer ?? []).find(
+    d => d.isAcceptingApplications && (d.event?.slug === event.slug || d.event?.slug === event.id || d.event?.id === event.id),
+  );
   const hasPhotos = Boolean(media?.gallery.length);
   const galleryLabel = hasPhotos ? 'View photo gallery' : 'Photo gallery unavailable';
+  const websiteUrl = event.eventWebsiteUrl;
+  const isInternalOpen = event.registrationMode === 'internal' && event.registrationOpen;
+  const showExternalRegister = Boolean(registrationHref && registrationHref !== websiteUrl);
 
   return (
     <article id={event.id} className="in-event">
@@ -30,14 +42,30 @@ export default function EventCard({ event, presentation, media, onOpenGallery })
               <Images size={17} aria-hidden="true" /> {galleryLabel}<span className="sr-only"> for {event.title}</span>
             </button>
           )}
-          {registrationHref && (
+          {websiteUrl && (
+            <a className="in-control" href={websiteUrl} target="_blank" rel="noopener noreferrer">
+              Visit Event Website<ArrowUpRight size={17} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          )}
+          {isInternalOpen && (
+            <button type="button" className="membership-link" onClick={() => setRegModalOpen(true)}>
+              {event.registrationFormat === 'team' ? 'Register Team' : 'Register Now'}
+            </button>
+          )}
+          {showExternalRegister && (
             <a className="membership-link" href={registrationHref} target="_blank" rel="noopener noreferrer">
               Register for event<ArrowUpRight size={17} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span>
             </a>
           )}
+          {volunteerDrive && (
+            <Link className="in-control" to={`/join?drive=${encodeURIComponent(volunteerDrive.slug)}#application`}>
+              Volunteer for This Event
+            </Link>
+          )}
           {registrationNotice && <p className="in-event__closed">{registrationNotice}</p>}
         </div>
       </div>
+      <EventRegistrationModal event={event} isOpen={regModalOpen} onClose={() => setRegModalOpen(false)} />
       {media?.cover && (
         <ResponsivePicture
           className="in-event__cover"

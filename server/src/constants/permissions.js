@@ -5,11 +5,24 @@ const editorial = ['events', 'galleries', 'projects', 'technical-areas', 'pages'
 const read = [...editorial, 'media', 'team', 'academic-sessions', 'settings'].map(resource => `${resource}:read`);
 const draft = [
   ...editorial.flatMap(resource => ['create', 'update', 'submit-review'].map(action => `${resource}:${action}`)),
-  'media:upload', 'media:prepare',
+  'media:upload', 'media:prepare', 'recruitment:read',
+];
+const recruitmentManage = [
+  'recruitment:read', 'recruitment:manage', 'recruitment:publish', 'recruitment:assign-reviewers',
+  'applications:read', 'applications:review', 'applications:shortlist', 'applications:interview',
+  'applications:decide', 'applications:export',
+  'volunteers:read', 'volunteers:manage', 'volunteers:assign',
+  'event-volunteers:read', 'event-volunteers:manage',
+  'event-registrations:read', 'event-registrations:manage', 'event-registrations:decide', 'event-registrations:export',
+  'events:assign-organizers',
+  'attendance:read', 'attendance:check-in', 'attendance:check-out', 'attendance:manage',
+  'attendance:correct', 'attendance:export', 'attendance:manage-credentials',
 ];
 const manageContent = [
-  ...editorial.flatMap(resource => ['publish', 'archive'].map(action => `${resource}:${action}`)),
-  'media:update', 'media:delete', 'team:manage', 'academic-sessions:manage', 'settings:update', 'audit:read',
+  ...editorial.flatMap(resource => ['publish', 'archive', 'delete'].map(action => `${resource}:${action}`)),
+  'media:update', 'media:verify', 'media:replace', 'media:archive', 'media:restore', 'media:delete',
+  'team:manage', 'academic-sessions:manage', 'settings:update', 'audit:read',
+  ...recruitmentManage,
 ];
 const manageInstitution = ['admins:read', 'admins:manage', 'settings:manage', 'ownership:transfer'];
 

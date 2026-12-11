@@ -4,8 +4,12 @@ import { ApiError } from '../utils/api-response.js';
 
 export const email = z.string().trim().toLowerCase().max(254).pipe(z.email());
 export const fullName = z.string().trim().min(1).max(150);
-export const password = z.string().min(15).max(128);
-const suppliedPassword = z.string().min(1).max(128);
+const passwordLength = (minimum) => z.string().max(256).refine(value => {
+  const length = [...value].length;
+  return length >= minimum && length <= 128;
+});
+export const password = passwordLength(15);
+const suppliedPassword = passwordLength(1);
 export const objectId = z.string().regex(/^[a-f0-9]{24}$/i);
 export const loginBody = z.strictObject({ email, password: suppliedPassword, device: z.string().trim().min(1).max(120).optional() });
 export const passwordChangeBody = z.strictObject({ currentPassword: suppliedPassword, newPassword: password })

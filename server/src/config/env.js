@@ -39,11 +39,19 @@ const environment = z.object({
   ADMIN_ORIGIN: originList.optional(),
   AUTH_CSRF_SECRET: z.string().regex(/^[A-Za-z0-9_-]{43,128}$/).optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  CLOUDINARY_CLOUD_NAME: z.string().trim().max(128).optional(),
+  CLOUDINARY_API_KEY: z.string().trim().max(128).optional(),
+  CLOUDINARY_API_SECRET: z.string().trim().max(256).optional(),
+  CLOUDINARY_ROOT_FOLDER: z.string().trim().regex(/^[a-z0-9][a-z0-9_-]{0,63}$/i).default('bbs-coding-club'),
+  MEDIA_MAX_IMAGE_SIZE_MB: z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().min(1).max(50)).default(10),
+  MEDIA_MAX_BATCH_FILES: z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().min(1).max(50)).default(20),
 });
 
 export function readEnvironment(values = process.env, { requireAuth = false } = {}) {
   const input = { ...values };
-  if (input.AUTH_CSRF_SECRET === '') delete input.AUTH_CSRF_SECRET;
+  for (const key of ['AUTH_CSRF_SECRET', 'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET']) {
+    if (input[key] === '') delete input[key];
+  }
   if (input.NODE_ENV !== 'production') {
     input.CLIENT_ORIGIN ??= 'http://localhost:5173';
     input.ADMIN_ORIGIN ??= 'http://localhost:5174';
@@ -66,6 +74,16 @@ export function readEnvironment(values = process.env, { requireAuth = false } = 
     adminOrigins: result.data.ADMIN_ORIGIN ?? [],
     csrfSecret: result.data.AUTH_CSRF_SECRET,
     logLevel: result.data.LOG_LEVEL,
+    cloudinary: {
+      cloudName: result.data.CLOUDINARY_CLOUD_NAME || null,
+      apiKey: result.data.CLOUDINARY_API_KEY || null,
+      apiSecret: result.data.CLOUDINARY_API_SECRET || null,
+      rootFolder: result.data.CLOUDINARY_ROOT_FOLDER,
+    },
+    mediaLimits: {
+      maxImageSizeMb: result.data.MEDIA_MAX_IMAGE_SIZE_MB,
+      maxBatchFiles: result.data.MEDIA_MAX_BATCH_FILES,
+    },
   };
 }
 

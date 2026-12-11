@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Camera } from 'lucide-react';
+import { BackgroundSyncIndicator, ContentErrorState, ContentLoadingState } from '../components/ContentStates.jsx';
 import Hero from '../components/Hero.jsx';
 import StatsSection from '../components/StatsSection.jsx';
 import HomeAreas from '../components/HomeAreas.jsx';
@@ -11,23 +12,13 @@ import TerminalBlock from '../components/TerminalBlock.jsx';
 
 const EventGalleryModal = lazy(() => import('../components/EventGalleryModal.jsx'));
 import { CLUB_INFO } from '../data/clubInfo.js';
-import { EVENTS } from '../data/events.js';
-import { getArchiveMedia } from '../data/eventMedia.js';
 import { getEventPresentation } from '../data/eventPresentation.js';
 import useCampusEventDate from '../hooks/useCampusEventDate.js';
+import { useHomeQuery } from '../hooks/queries/useHomeQueries.js';
 import { HERO_CONTENT } from '../data/home.js';
 import { PILLARS } from '../data/pillars.js';
-import { PROJECTS } from '../data/projects.js';
 import '../styles/home.css';
 
-const workshop = EVENTS.find(event => event.id === 'github-workshop');
-const workshopMedia = workshop && getArchiveMedia(workshop);
-const workshopPhotos = workshopMedia?.previews ?? [];
-const homeGalleryEvent = workshop && {
-  ...workshop,
-  gallery: workshopPhotos.map(photo => photo.src),
-  galleryAlt: workshopPhotos.map(photo => photo.alt),
-};
 const officialProjectId = 'bbs-official-web';
 
 function MoreLink({ to, children }) {
@@ -49,16 +40,42 @@ function SectionHeading({ id, title, description, action }) {
 export default function HomePage() {
   const [openPhoto, setOpenPhoto] = useState(null);
   const today = useCampusEventDate();
-  const listedEvents = EVENTS.map(event => ({ event, presentation: getEventPresentation(event, today) }));
+  const { data, isLoading, isError, isFetching, refetch } = useHomeQuery({ today });
+
+  if (isLoading) return <ContentLoadingState label="Loading BBS Coding Club…" />;
+  if (isError) return <ContentErrorState title="Unable to load homepage" onRetry={refetch} />;
+
+  const rawEvents = data?.events ?? [];
+  const listedEvents = rawEvents.map(event => ({
+    event,
+    presentation: data?.source === 'api'
+      ? {
+          date: event.date,
+          dateText: event.formattedDate,
+          label: event.label,
+          status: event.status,
+          registrationHref: event.registrationOpen ? event.registrationUrl : null,
+          registrationNotice: event.registrationNotice,
+        }
+      : getEventPresentation(event, today),
+  }));
+  const workshop = rawEvents.find(event => event.id === 'github-workshop');
   const featuredWorkshop = listedEvents.find(({ event }) => event === workshop);
   const hasUpcoming = listedEvents.some(({ presentation }) => presentation.status === 'upcoming');
   const otherEvents = listedEvents.filter(({ event }) => event !== workshop).sort((a, b) => {
     const upcomingDifference = Number(b.presentation.status === 'upcoming') - Number(a.presentation.status === 'upcoming');
     return upcomingDifference || (b.presentation.date ?? '').localeCompare(a.presentation.date ?? '');
   });
+  const projects = data?.projects ?? [];
+  const featuredGallery = data?.featuredGallery;
+  const workshopPhotos = featuredGallery?.previews ?? [];
+  const homeGalleryEvent = featuredGallery;
+  const workshopMedia = workshop?.coverMedia ? { cover: workshop.coverMedia } : null;
+  const clubInfo = data?.settings ?? CLUB_INFO;
 
   return (
     <div className="home-page">
+      <BackgroundSyncIndicator isFetching={isFetching && !isLoading} />
       <Hero />
       <StatsSection />
 
@@ -111,7 +128,7 @@ export default function HomePage() {
         <div className="page-container">
           <SectionHeading id="home-projects-title" title="Student projects" description="Tools students build for the club and campus." action={<MoreLink to="/projects">View all projects</MoreLink>} />
           <div className="home-projects">
-            {PROJECTS.map(project => (
+            {projects.map(project => (
               <article key={project.id} className="home-project">
                 {project.id === officialProjectId && project.image && (
                   <figure>
@@ -193,7 +210,9 @@ export default function HomePage() {
           </div>
           <div className="home-join__actions">
             <Link to="/join" className="membership-link">Join the Club <ArrowRight size={17} aria-hidden="true" /></Link>
-            <a href={CLUB_INFO.socials.whatsapp} className="home-text-link">Join on WhatsApp <ArrowUpRight size={17} aria-hidden="true" /></a>
+            {clubInfo?.socials?.whatsapp && (
+              <a href={clubInfo.socials.whatsapp} className="home-text-link">Join on WhatsApp <ArrowUpRight size={17} aria-hidden="true" /></a>
+            )}
           </div>
         </div>
       </section>

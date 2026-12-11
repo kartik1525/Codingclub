@@ -1,11 +1,13 @@
 import { lazy, Suspense, useRef, useState } from 'react';
+import { BackgroundSyncIndicator, ContentEmptyState, ContentErrorState, ContentLoadingState } from '../components/ContentStates.jsx';
 import EventCard from '../components/EventCard.jsx';
 import { EmptyState, FilterBar, PageHeader } from '../components/InternalPage.jsx';
 
 const EventGalleryModal = lazy(() => import('../components/EventGalleryModal.jsx'));
-import { EVENTS, EVENT_CATEGORIES, EVENT_STATUSES } from '../data/events.js';
+import { EVENT_CATEGORIES, EVENT_STATUSES } from '../data/events.js';
 import { getArchiveMedia } from '../data/eventMedia.js';
 import { getEventPresentation } from '../data/eventPresentation.js';
+import { useEventsQuery } from '../hooks/queries/useEventQueries.js';
 import useCampusEventDate from '../hooks/useCampusEventDate.js';
 
 export default function EventsPage() {
@@ -14,8 +16,22 @@ export default function EventsPage() {
   const [gallery, setGallery] = useState(null);
   const firstFilterRef = useRef(null);
   const today = useCampusEventDate();
+  const { data, isLoading, isError, isFetching, refetch } = useEventsQuery({ today });
+  const rawEvents = data?.items ?? [];
 
-  const events = EVENTS.map(event => ({ event, presentation: getEventPresentation(event, today) }));
+  const events = rawEvents.map(event => ({
+    event,
+    presentation: data?.source === 'api'
+      ? {
+          date: event.date,
+          dateText: event.formattedDate,
+          label: event.label,
+          status: event.status,
+          registrationHref: event.registrationOpen ? event.registrationUrl : null,
+          registrationNotice: event.registrationNotice,
+        }
+      : getEventPresentation(event, today),
+  }));
   const matching = events.filter(({ event, presentation }) =>
     (category === 'all' || category === event.category) &&
     (status === 'all' || status === presentation.status));
@@ -42,6 +58,14 @@ export default function EventsPage() {
   return (
     <>
       <PageHeader title="Events & workshops" label="Events" description="Explore what students learn and build together, from lab workshops and study jams to campus hackathons." />
+      <BackgroundSyncIndicator isFetching={isFetching && !isLoading} />
+      {isLoading ? (
+        <ContentLoadingState label="Loading events…" />
+      ) : isError ? (
+        <ContentErrorState title="Unable to load events" onRetry={refetch} />
+      ) : rawEvents.length === 0 ? (
+        <ContentEmptyState title="No events published yet" description="Upcoming workshops, study jams, and hackathons will appear here once published." />
+      ) : (
       <div className="page-container in-event-page">
         <div className="in-filter-band">
           <FilterBar label="Event category" options={EVENT_CATEGORIES} value={category} onChange={setCategory} allRef={firstFilterRef} />
@@ -65,6 +89,7 @@ export default function EventsPage() {
           </>
         )}
       </div>
+      )}
       {gallery && (
         <Suspense fallback={null}>
           <EventGalleryModal event={gallery.event} returnFocusTo={gallery.trigger} onClose={() => setGallery(null)} />

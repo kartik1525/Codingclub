@@ -10,10 +10,12 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "admin:create": "node scripts/create-admin.js",
-    "db:prepare": "node scripts/prepare-database.js"
+    "db:prepare": "node scripts/prepare-database.js",
+    "media:reconcile": "node scripts/reconcile-media.js"
   },
   "dependencies": {
     "argon2": "0.45.2",
+    "cloudinary": "^2.11.0",
     "cookie": "1.1.1",
     "cors": "2.8.6",
     "dotenv": "18.0.10",
@@ -21,7 +23,9 @@
     "express-rate-limit": "8.7.6",
     "helmet": "9.0.0",
     "mongoose": "9.13.4",
+    "multer": "^2.5.0",
     "pino": "10.4.0",
+    "sharp": "^0.35.6",
     "zod": "4.6.7"
   }
 }

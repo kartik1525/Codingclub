@@ -1,5 +1,9 @@
 const SLUG = /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/;
 
+export function isEmail(value) {
+  return typeof value === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
 export function isHttpsUrl(value) {
   if (typeof value !== 'string' || !/^https:\/\//i.test(value) || /[\\\s\u0000-\u001f\u007f]/u.test(value)) return false;
   try {

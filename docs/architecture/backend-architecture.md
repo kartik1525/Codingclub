@@ -1,6 +1,6 @@
 # Backend architecture
 
-Batch 7 adds an independently runnable Node.js, Express and Mongoose API. The React application, Vite build, static SEO generation and public routes continue to use the existing source data. The API exposes process and database probes.
+Batch 7 adds an independently runnable Node.js, Express and Mongoose API. The React application, Vite build, static SEO generation and public routes continue to use the existing source data. This guide covers the content models and database probes. The [authentication guide](authentication-and-authorization.md) covers the Batch 8 administrator API.
 
 ## Repository structure
 

@@ -1,33 +1,63 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { BrainCircuit, Check, ChevronRight, Code2, Network, Trophy } from 'lucide-react';
+import { BrainCircuit, Check, ChevronRight, Code2, Cpu, Database, GitBranch, Globe, Layers, Network, Shield, Sparkles, Terminal, Trophy } from 'lucide-react';
+import { BackgroundSyncIndicator, ContentEmptyState, ContentErrorState, ContentLoadingState } from '../components/ContentStates.jsx';
 import { ActionLink, CallToAction, PageHeader } from '../components/InternalPage.jsx';
 import { getAreaQuery } from '../data/areaQuery.js';
-import { AREAS, AREAS_PAGE_HEADER } from '../data/areas.js';
+import { AREAS_PAGE_HEADER } from '../data/areas.js';
+import { useTechnicalAreasQuery } from '../hooks/queries/useTechnicalAreaQueries.js';
 
-const icons = { 'web-software': Code2, 'ai-ml': BrainCircuit, dsa: Network, 'hackathons-innovation': Trophy };
+const icons = {
+  'web-software': Code2,
+  'ai-ml': BrainCircuit,
+  dsa: Network,
+  'hackathons-innovation': Trophy,
+  'code-2': Code2,
+  'brain-circuit': BrainCircuit,
+  network: Network,
+  trophy: Trophy,
+  terminal: Terminal,
+  cpu: Cpu,
+  globe: Globe,
+  database: Database,
+  shield: Shield,
+  layers: Layers,
+  'git-branch': GitBranch,
+  sparkles: Sparkles,
+};
 
 export default function ExplorePage() {
   const [searchParams] = useSearchParams();
   const queryArea = getAreaQuery(searchParams);
-  const initialId = queryArea ? (AREAS.find(item => item.id === queryArea)?.id ?? AREAS[0].id) : 'dsa';
+  const { data, isLoading, isError, isFetching, refetch } = useTechnicalAreasQuery();
+  const areas = data?.items ?? [];
+  const defaultId = areas.find(item => item.id === 'dsa')?.id ?? areas[0]?.id ?? 'dsa';
+  const initialId = queryArea ? (areas.find(item => item.id === queryArea)?.id ?? areas[0]?.id ?? defaultId) : defaultId;
   const [selected, setSelected] = useState(initialId);
-  const area = AREAS.find(item => item.id === selected) || AREAS[0];
-  const Icon = icons[area.id];
-  const contribution = area.id === 'hackathons-innovation' ? 'hackathons' : 'technical';
+  const area = areas.find(item => item.id === selected) || areas[0];
+  const Icon = area ? (icons[area.icon] || icons[area.id] || Code2) : Code2;
+  const contribution = area?.id === 'hackathons-innovation' ? 'hackathons' : 'technical';
 
   useEffect(() => { setSelected(initialId); }, [initialId]);
 
   return (
     <>
       <PageHeader title="Technical areas" label="Explore" description={AREAS_PAGE_HEADER.description} />
+      <BackgroundSyncIndicator isFetching={isFetching && !isLoading} />
+      {isLoading ? (
+        <ContentLoadingState label="Loading technical areas…" />
+      ) : isError ? (
+        <ContentErrorState title="Unable to load technical areas" onRetry={refetch} />
+      ) : areas.length === 0 ? (
+        <ContentEmptyState title="No technical areas published yet" description="Technical areas will appear here once published." />
+      ) : (
       <section className="section-space" aria-label="Technical area directory">
         <div className="page-container in-directory">
           <div className="in-copy">
             <h2 className="in-subtitle" id="area-selector-title">Choose an area</h2>
             <fieldset className="in-directory__choices" aria-labelledby="area-selector-title">
-              {AREAS.map(item => {
-                const AreaIcon = icons[item.id];
+              {areas.map(item => {
+                const AreaIcon = icons[item.icon] || icons[item.id] || Code2;
                 const active = item.id === area.id;
                 return (
                   <label className="in-choice" key={item.id}>
@@ -67,6 +97,7 @@ export default function ExplorePage() {
           </section>
         </div>
       </section>
+      )}
       <CallToAction title="Find people to build with" description="You can explore more than one area, try a new topic, or bring a project you already have in mind.">
         <ActionLink to="/events">See club activities</ActionLink>
         <ActionLink to="/join" primary>Join the club</ActionLink>

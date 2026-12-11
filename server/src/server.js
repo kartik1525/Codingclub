@@ -32,6 +32,9 @@ export async function startServer(config, logger) {
       secureCookies: config.nodeEnv === 'production',
       isReady: async () => !stopping && await isDatabaseReady() && !stopping,
       logger,
+      cloudinary: config.cloudinary,
+      mediaLimits: config.mediaLimits,
+      nodeEnv: config.nodeEnv,
     }));
     const listening = once(server, 'listening');
     const host = config.nodeEnv === 'production' ? '0.0.0.0' : '127.0.0.1';

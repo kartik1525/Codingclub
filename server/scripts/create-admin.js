@@ -26,7 +26,7 @@ function hiddenInput(label) {
       if (key.ctrl && ['c', 'd'].includes(key.name)) return finish(true);
       if (key.name === 'return' || key.name === 'enter') return finish(false);
       if (key.name === 'backspace') value = [...value].slice(0, -1).join('');
-      else if (!key.ctrl && !key.meta && characters && !/[\u0000-\u001f\u007f]/u.test(characters)) value = (value + characters).slice(0, 129);
+      else if (!key.ctrl && !key.meta && characters && !/[\u0000-\u001f\u007f]/u.test(characters)) value = [...value, ...characters].slice(0, 129).join('');
     }
     emitKeypressEvents(stdin);
     stdin.setRawMode(true);

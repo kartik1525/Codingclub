@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Check } from 'lucide-react';
+import { BackgroundSyncIndicator, ContentErrorState, ContentLoadingState } from '../components/ContentStates.jsx';
 import { ActionLink, CallToAction, PageHeader } from '../components/InternalPage.jsx';
 import ResponsivePicture from '../components/ResponsivePicture.jsx';
 import { ABOUT_CTA, ABOUT_PAGE_HEADER, COMMUNITY_GUIDELINES, ORIGIN_ETHOS, STUDENT_OUTCOMES } from '../data/about.js';
@@ -7,6 +8,8 @@ import { CLUB_INFO } from '../data/clubInfo.js';
 import { PILLARS } from '../data/pillars.js';
 import { STATS } from '../data/stats.js';
 import { HERO_CONTENT } from '../data/home.js';
+import { useAboutQuery } from '../hooks/queries/useHomeQueries.js';
+import { useSiteSettingsQuery } from '../hooks/queries/useSiteSettings.js';
 
 const principleActions = {
   learn: 'Browse workshops',
@@ -16,31 +19,45 @@ const principleActions = {
 };
 
 export default function AboutPage() {
+  const { data, isLoading, isError, isFetching, refetch } = useAboutQuery();
+  const { data: settingsData } = useSiteSettingsQuery();
+  const clubInfo = settingsData?.clubInfo ?? CLUB_INFO;
+
+  if (isLoading) return <ContentLoadingState label="Loading about page…" />;
+  if (isError) return <ContentErrorState title="Unable to load About page" onRetry={refetch} />;
+
+  const header = data?.header ?? ABOUT_PAGE_HEADER;
+  const origin = data?.origin ?? ORIGIN_ETHOS;
+  const pillars = data?.pillars ?? PILLARS;
+  const stats = data?.stats ?? STATS;
+  const campusPhoto = data?.campusPhoto ?? HERO_CONTENT.campusPhoto;
+
   return (
     <>
-      <PageHeader title="About the club" label="About" description={ABOUT_PAGE_HEADER.description} />
+      <PageHeader title="About the club" label="About" description={header.description} />
+      <BackgroundSyncIndicator isFetching={isFetching && !isLoading} />
 
       <section className="section-space">
         <div className="page-container in-about-origin">
           <div className="in-copy">
-            <p className="in-eyebrow">{CLUB_INFO.institution}</p>
+            <p className="in-eyebrow">{clubInfo.institution}</p>
             <h2 className="in-title">Why we started</h2>
-            {ORIGIN_ETHOS.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-            <blockquote>{ORIGIN_ETHOS.quote}</blockquote>
+            {origin.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+            <blockquote>{origin.quote}</blockquote>
           </div>
           <figure className="in-figure">
             <ResponsivePicture
-              src={ABOUT_PAGE_HEADER.image.src}
+              src={header.image.src}
               widths={[640]}
               maxWidth={1024}
               sizes="(min-width: 48rem) 48vw, 100vw"
-              alt={ABOUT_PAGE_HEADER.image.alt}
+              alt={header.image.alt}
               width="1024"
               height="682"
               loading="lazy"
               decoding="async"
             />
-            <figcaption>{CLUB_INFO.institution} · {CLUB_INFO.fullCampusLocation}</figcaption>
+            <figcaption>{clubInfo.institution} · {clubInfo.fullCampusLocation}</figcaption>
           </figure>
         </div>
       </section>

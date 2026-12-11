@@ -1,0 +1,26 @@
+import { httpGet, httpPost } from './http-client.js';
+
+export const publicApi = {
+  getHome: (options) => httpGet('/public/home', options),
+  getAbout: (options) => httpGet('/public/about', options),
+  getEvents: (params, options) => httpGet('/public/events', { ...options, params }),
+  getEventBySlug: (slug, options) => httpGet(`/public/events/${encodeURIComponent(slug)}`, options),
+  getGalleries: (params, options) => httpGet('/public/galleries', { ...options, params }),
+  getGalleryBySlug: (slug, options) => httpGet(`/public/galleries/${encodeURIComponent(slug)}`, options),
+  getProjects: (params, options) => httpGet('/public/projects', { ...options, params }),
+  getProjectBySlug: (slug, options) => httpGet(`/public/projects/${encodeURIComponent(slug)}`, options),
+  getTeam: (params, options) => httpGet('/public/team', { ...options, params }),
+  getAcademicSessions: (options) => httpGet('/public/academic-sessions', options),
+  getTechnicalAreas: (options) => httpGet('/public/technical-areas', options),
+  getTechnicalAreaBySlug: (slug, options) => httpGet(`/public/technical-areas/${encodeURIComponent(slug)}`, options),
+  getAnnouncements: (params, options) => httpGet('/public/announcements', { ...options, params }),
+  getAchievements: (params, options) => httpGet('/public/achievements', { ...options, params }),
+  getSettings: (options) => httpGet('/public/settings', options),
+  getRecruitmentOverview: (options) => httpGet('/public/recruitment', options),
+  getRecruitmentDrives: (params, options) => httpGet('/public/recruitment/drives', { ...options, params }),
+  getRecruitmentDriveBySlug: (slug, options) => httpGet(`/public/recruitment/drives/${encodeURIComponent(slug)}`, options),
+  getEventVolunteerOpportunities: (slug, options) => httpGet(`/public/events/${encodeURIComponent(slug)}/volunteer-opportunities`, options),
+  submitRecruitmentApplication: (slug, body, options) => httpPost(`/public/recruitment/drives/${encodeURIComponent(slug)}/applications`, body, options),
+  getEventRegistrationConfig: (slug, options) => httpGet(`/public/events/${encodeURIComponent(slug)}/registration`, options),
+  submitEventRegistration: (slug, body, options) => httpPost(`/public/events/${encodeURIComponent(slug)}/registrations`, body, options),
+};
